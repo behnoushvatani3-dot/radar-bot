@@ -184,7 +184,7 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "back_to_menu":
         await show_categories(update, context)
 
-# --- 9. بخش وب‌هوک برای Render (سازگار با Web Service) ---
+# --- 9. بخش وب‌هوک برای سرور ---
 if __name__ == '__main__':
     app = ApplicationBuilder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
@@ -192,10 +192,9 @@ if __name__ == '__main__':
     app.add_handler(CallbackQueryHandler(button_handler)) 
     
     PORT = int(os.environ.get('PORT', 8080))
-    RENDER_EXTERNAL_URL = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+    RENDER_EXTERNAL_URL = os.environ.get('RENDER_EXTERNAL_HOSTNAME') or os.environ.get('KOYEB_PUBLIC_DOMAIN')
     
     if RENDER_EXTERNAL_URL:
-        # اگر روی سرور Render اجرا میشه
         print(f"Running via Webhook on port {PORT}")
         app.run_webhook(
             listen="0.0.0.0",
@@ -204,6 +203,5 @@ if __name__ == '__main__':
             webhook_url=f"https://{RENDER_EXTERNAL_URL}/{TOKEN}"
         )
     else:
-        # اگر روی کامپیوتر خودت اجرا میشه
         print("رادار بهسام روشن شد (Local)...")
         app.run_polling()
