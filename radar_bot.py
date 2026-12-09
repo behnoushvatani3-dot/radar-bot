@@ -3,6 +3,7 @@ import time
 import hmac
 import hashlib
 import requests
+import os
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup, ReplyKeyboardMarkup, KeyboardButton
 from telegram.ext import ApplicationBuilder, CommandHandler, CallbackQueryHandler, ContextTypes, MessageHandler, filters
 
@@ -183,10 +184,26 @@ async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE):
     elif data == "back_to_menu":
         await show_categories(update, context)
 
+# --- 9. بخش وب‌هوک برای Render (سازگار با Web Service) ---
 if __name__ == '__main__':
     app = ApplicationBuilder().token(TOKEN).build()
     app.add_handler(CommandHandler("start", start))
     app.add_handler(MessageHandler(filters.CONTACT, contact_handler))
     app.add_handler(CallbackQueryHandler(button_handler)) 
-    print("رادار بهسام روشن شد...")
-    app.run_polling()
+    
+    PORT = int(os.environ.get('PORT', 8080))
+    RENDER_EXTERNAL_URL = os.environ.get('RENDER_EXTERNAL_HOSTNAME')
+    
+    if RENDER_EXTERNAL_URL:
+        # اگر روی سرور Render اجرا میشه
+        print(f"Running via Webhook on port {PORT}")
+        app.run_webhook(
+            listen="0.0.0.0",
+            port=PORT,
+            url_path=TOKEN,
+            webhook_url=f"https://{RENDER_EXTERNAL_URL}/{TOKEN}"
+        )
+    else:
+        # اگر روی کامپیوتر خودت اجرا میشه
+        print("رادار بهسام روشن شد (Local)...")
+        app.run_polling()
